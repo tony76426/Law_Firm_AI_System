@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ d.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="breadcrumbs"><a href="{{ url_for('documents') }}">文件庫</a><span>›</span>{{ d.name }}</div><h1>{{ d.name }}</h1><p><a href="{{ url_for('matter_detail',mid=d.matter_id) }}">{{ d.matter.code }} {{ d.matter.name }}</a>・上傳於 {{ d.created_at|dt }}</p></div>
+  <div class="actions"><a class="btn secondary" href="{{ url_for('document_download',did=d.id) }}">↓ 安全下載</a>{% if current_user.can_manage() %}<form method="post" action="{{ url_for('document_delete',did=d.id) }}" onsubmit="return confirm('確認封存此文件索引？原始檔將保留。')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger">封存</button></form>{% endif %}</div>
+</div>
+<div class="detail-grid">
+  <section class="panel span2"><div class="document-preview"><span class="file-icon large">{{ d.name.rsplit('.',1)[-1]|upper }}</span><h2>原始文件受權限保護</h2><p>為避免公開曝露，檔案不存放於 static。請使用右上方安全下載。</p><dl><dt>SHA-256</dt><dd><code>{{ d.sha256 }}</code></dd><dt>MIME</dt><dd>{{ d.mime }}</dd><dt>大小</dt><dd>{{ d.size }} bytes</dd></dl></div></section>
+  <aside><section class="panel ai-card"><span class="eyebrow">AI SUGGESTION</span><h2>分類建議</h2><div class="confidence"><strong>{{ ((d.confidence or 0)*100)|int }}%</strong><span>信心分數</span></div><p><strong>{{ d.ai_category or '待分析' }}</strong><br><span class="muted">{{ d.reason or '無判斷說明' }}</span></p>{% if d.status=='pending_review' %}<form method="post" action="{{ url_for('document_confirm',did=d.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>人工確認分類<select name="category"><option>{{ d.ai_category }}</option>{% for x in ['法院來文','當事人文件','證據文件','書狀草稿','契約','其他'] %}<option>{{ x }}</option>{% endfor %}</select></label><button class="btn primary wide">確認並寫入</button></form>{% else %}<div class="confirmed">✓ 已由人工確認：{{ d.category }}</div>{% endif %}</section><section class="panel"><h2>AI 使用邊界</h2><p class="muted">分類建議不會直接移動或覆蓋原件。正式 Drive 歸檔需設定憑證並保留補償紀錄。</p></section></aside>
+</div>
+{% endblock %}

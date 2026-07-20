@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="理然法律事務所案件管理暨 AI 法律工作臺">
+  <title>{% block title %}法律工作臺{% endblock %}｜理然法律事務所</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/app.css') }}">
+  <script defer src="{{ url_for('static',filename='js/app.js') }}"></script>
+</head>
+<body class="{% if not current_user.is_authenticated %}public-body{% endif %}">
+{% if current_user.is_authenticated %}
+<button class="mobile-menu" type="button" data-sidebar-toggle aria-label="開啟選單">☰</button>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">⚖</span><strong>理然法律事務所</strong><small>LI RAN LAW FIRM</small></a>
+  <nav aria-label="主要導覽">
+    {% set nav=[('dashboard','▦','儀表板'),('matters','▤','案件中心'),('intake','⌁','每日收件'),('documents','▣','文件庫'),('ai_classification','✦','AI 分類'),('evidence','▧','卷證整理'),('calendar','□','開庭行程'),('tasks','✓','任務追蹤'),('contacts','♙','當事人'),('drafting','✎','AI 撰狀'),('knowledge','◇','知識庫'),('team','♧','團隊協作'),('reports','▥','報表分析'),('settings','⚙','設定') ] %}
+    {% for endpoint,icon,label in nav %}<a class="{% if request.endpoint==endpoint %}active{% endif %}" href="{{ url_for(endpoint) }}"><span>{{ icon }}</span>{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="sidebar-foot"><span>♢</span><div>專業・誠信・創新<small>EXPERTISE / INTEGRITY / INNOVATION</small></div></div>
+</aside>
+<main class="shell">
+  <header class="topbar">
+    <form class="global-search" action="{{ url_for('matters') }}"><label class="sr-only" for="global-q">全站搜尋</label><span>⌕</span><input id="global-q" name="q" placeholder="搜尋案件、案號或關鍵字…"><kbd>⌘ K</kbd></form>
+    <a class="icon-btn" href="{{ url_for('notifications') }}" aria-label="通知">♢{% if unread %}<b>{{ unread }}</b>{% endif %}</a>
+    <div class="user-menu"><button type="button" data-dropdown="user-dropdown"><span class="avatar">{{ current_user.name[0] }}</span><span><strong>{{ current_user.name }}</strong><small>{{ current_user.title }}</small></span><span>⌄</span></button><div id="user-dropdown" class="dropdown"><a href="{{ url_for('profile') }}">個人設定</a>{% if current_user.can_manage() %}<a href="{{ url_for('users') }}">使用者管理</a><a href="{{ url_for('audit') }}">稽核紀錄</a>{% endif %}<form method="post" action="{{ url_for('auth_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>登出</button></form></div></div>
+  </header>
+  <div class="page">
+    {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack" aria-live="polite">{% for category,message in messages %}<div class="flash {{ category }}"><span>{{ message }}</span><button aria-label="關閉">×</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<button class="assistant-fab" type="button" data-modal-open="assistant-modal" aria-label="開啟 AI 助理">AI</button>
+<dialog id="assistant-modal"><form method="dialog" class="modal-head"><strong>案件 AI 助理</strong><button aria-label="關閉">×</button></form><div id="assistant-messages" class="assistant-messages"><p>我只會查詢您有權限的案件。請輸入案件編號，例如 KZY001。</p></div><form id="assistant-form" class="assistant-form"><input name="question" aria-label="問題" required placeholder="詢問案件下一步…"><button class="btn primary">送出</button></form></dialog>
+{% else %}
+  {% block public_content %}{% endblock %}
+{% endif %}
+</body></html>
